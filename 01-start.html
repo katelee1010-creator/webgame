@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>파도에 남은 17초</title>
+  <link rel="stylesheet" href="assets/signal.css">
+</head>
+<body>
+  <img id="background" alt="">
+  <header>
+    <div class="brand"><strong>HDBS</strong><span>해담고 방송부</span></div>
+    <nav aria-label="게임 메뉴">
+
+    </nav>
+  </header>
+
+  <main>
+    <section class="story" aria-live="polite">
+      <p class="eyebrow" id="chapter"></p>
+      <h1 id="title"></h1>
+      <p class="narrative" id="text"></p>
+      <div id="choices"></div>
+    </section>
+    <aside id="player" aria-label="17초 녹음 재생기">
+      <audio id="audio" preload="metadata" src="assets/recording.wav"></audio>
+      <button id="play" aria-label="녹음 재생"></button>
+      <div class="track">
+        <div class="filename"><span>이름 없는 녹음</span><span id="clock">00:00 / 00:17</span></div>
+        <div class="wave">
+          <div id="bars" aria-hidden="true"></div>
+          <input id="seek" type="range" min="0" max="17" step="0.01" value="0" aria-label="재생 위치">
+        </div>
+      </div>
+    </aside>
+  </main>
+  <script src="assets/player.js"></script>
+  <script>
+    // 1. 장면마다 제목, 배경 이미지, 설명과 선택지를 정한다.
+    // next는 다음 장면의 이름이다. choices가 비어 있으면 이야기가 끝난다.
+    const scenes = {
+      studio: {
+        chapter: '장면 01',
+        title: '방송실',
+        image: 'assets/studio.jpg',
+        text: '책상 위의 녹음기에서 17초짜리 파일을 발견한다. 두 가지 방법 중 하나를 선택한다.',
+        choices: [
+          { label: '녹음 시각을 확인한다.', next: 'archive' },
+          { label: '잡음을 제거한다.', next: 'edit' },
+        ]
+      },
+      archive: {
+        chapter: '선택 A',
+        title: '항구 기록실',
+        image: 'assets/archive.jpg',
+        text: '녹음 시각은 오후 6시 10분이다. 같은 시각의 운항 일지를 찾으러 항구로 향한다.',
+        choices: []
+      },
+      edit: {
+        chapter: '선택 B',
+        title: '음향 편집실',
+        image: 'assets/edit.jpg',
+        text: '편집실에서 잡음을 제거하자 낮은 울림이 두 번 들린다.',
+        choices: []
+      },
+    };
+
+    // 2. 버튼을 누르면 해당 선택지의 다음 장면을 표시한다.
+    let currentScene = 'studio';
+
+    function choose(index) {
+      const choice = scenes[currentScene].choices[index];
+      showScene(choice.next);
+    }
+
+    // 3. 장면에 맞게 화면과 선택 버튼을 바꾼다.
+    function showScene(id) {
+      currentScene = id;
+      const scene = scenes[id];
+      document.body.className = scene.choices.length ? 'scene' : 'ending';
+      document.querySelector('#background').src = scene.image;
+      document.querySelector('#chapter').textContent = scene.chapter;
+      document.querySelector('#title').textContent = scene.title;
+      document.querySelector('#text').textContent = scene.text;
+
+      const choices = document.querySelector('#choices');
+      choices.replaceChildren();
+      scene.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.dataset.key = index === 0 ? 'A' : 'B';
+        button.textContent = choice.label;
+        button.onclick = () => choose(index);
+        choices.append(button);
+      });
+      if (scene.choices.length === 0) {
+        choices.textContent = '새로 고침하면 처음부터 다시 시작할 수 있다.';
+      }
+    }
+
+    showScene('studio');
+  </script>
+</body>
+</html>

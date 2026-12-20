@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>파도에 남은 17초</title>
+  <link rel="stylesheet" href="assets/signal.css">
+</head>
+<body>
+  <img id="background" alt="">
+  <header>
+    <div class="brand"><strong>HDBS</strong><span>해담고 방송부</span></div>
+    <nav aria-label="게임 메뉴">
+      <div id="score" aria-live="polite">근거 <strong id="evidence">0</strong> / 2</div>
+      <button id="help-open" onclick="document.querySelector('#help').showModal()">플레이 방법</button>
+      <button id="restart" onclick="restart()">다시 시작</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="story" aria-live="polite">
+      <p class="eyebrow" id="chapter"></p>
+      <h1 id="title"></h1>
+      <p class="narrative" id="text"></p>
+      <div id="choices"></div>
+    </section>
+    <aside id="player" aria-label="17초 녹음 재생기">
+      <audio id="audio" preload="metadata" src="assets/recording.wav"></audio>
+      <button id="play" aria-label="녹음 재생"></button>
+      <div class="track">
+        <div class="filename"><span>이름 없는 녹음</span><span id="clock">00:00 / 00:17</span></div>
+        <div class="wave">
+          <div id="bars" aria-hidden="true"></div>
+          <input id="seek" type="range" min="0" max="17" step="0.01" value="0" aria-label="재생 위치">
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <p class="eyebrow">해담고 방송부</p>
+    <h2 id="help-title">플레이 방법</h2>
+    <ol>
+      <li>재생 버튼을 눌러 파도 사이로 들리는 소리를 듣는다.</li>
+      <li>각 장면에서 A나 B를 선택한다. 키보드로도 선택할 수 있다.</li>
+      <li>방송 전에 확인한 근거의 수에 따라 결말이 달라진다.</li>
+      <li>다시 시작하면 이전에 모은 근거가 모두 사라진다.</li>
+    </ol>
+    <form method="dialog"><button class="primary">닫기</button></form>
+  </dialog>
+  <script src="assets/player.js"></script>
+  <script>
+    // 1. 장면마다 제목, 배경 이미지, 설명과 선택지를 정한다.
+    // next는 다음 장면의 이름이다. choices가 비어 있으면 이야기가 끝난다.
+    // points는 이 선택으로 얻는 근거의 수다. clue는 다음 장면에 덧붙이는 단서다.
+    const scenes = {
+      studio: {
+        chapter: '장면 01',
+        title: '방송실',
+        image: 'assets/studio.jpg',
+        text: '내일이면 학교가 문을 닫는다. 마지막 방송을 준비하다가 이름 없는 녹음 파일을 발견한다. 파도 사이로 낮은 소리가 두 번 울린다.',
+        choices: [
+          { label: '녹음 시각을 확인한다.', next: 'archive', points: 1 },
+          { label: '잡음을 제거한다.', next: 'edit', points: 0 },
+        ]
+      },
+      archive: {
+        chapter: '장면 02',
+        title: '항구 기록실',
+        image: 'assets/archive.jpg',
+        text: '녹음 시각은 오후 6시 10분이다. 항구 기록실에서 그날의 운항 일지와 낡은 사진첩을 발견한다.',
+        choices: [
+          { label: '운항 일지와 대조한다.', next: 'broadcast', points: 1, clue: '마지막 여객선의 출항 시각이 녹음 시각과 일치한다.' },
+          { label: '항구 사진을 고른다.', next: 'broadcast', points: 0, clue: '사진에 여객선이 보이지만 촬영 시각은 알 수 없다.' },
+        ]
+      },
+      edit: {
+        chapter: '장면 03',
+        title: '음향 편집실',
+        image: 'assets/edit.jpg',
+        text: '잡음을 걷어 내자 두 번의 긴 울림이 선명해진다. 편집실에는 여객선의 기적 소리와 피아노 연주 파일이 남아 있다.',
+        choices: [
+          { label: '여객선 기적의 파형과 비교한다.', next: 'broadcast', points: 1, clue: '두 파형은 닮았지만 녹음 시각은 확인하지 못했다.' },
+          { label: '배경 음악을 입힌다.', next: 'broadcast', points: 0, clue: '피아노와 파도 소리가 어우러진 방송용 음원을 완성한다.' },
+        ]
+      },
+      broadcast: {
+        chapter: '장면 04',
+        title: '마지막 방송',
+        image: 'assets/broadcast.jpg',
+        text: '생방송 표시등이 켜진다. 이 소리를 어떻게 소개할지 결정한다.',
+        choices: [
+          { label: '마지막 여객선의 기적이라고 전한다.', next: 'good', points: 0 },
+          { label: '청취자의 기억을 모은다.', next: 'joint', points: 0 },
+        ]
+      },
+      good: {
+        chapter: '결말 01',
+        title: '기록으로 남은 출항',
+        image: 'assets/broadcast.jpg',
+        text: '녹음 시각과 마지막 배의 출항 기록이 일치한다. 학교의 마지막 방송은 섬을 떠났던 그날의 사람들에게 돌아간다.',
+        choices: []
+      },
+      correction: {
+        chapter: '결말 02',
+        title: '정정 방송',
+        image: 'assets/studio.jpg',
+        text: '방송 직후 어느 배의 소리인지 묻는 전화가 걸려 온다. 출항 기록을 확인하지 못한 방송부는 다시 마이크 앞에 선다.',
+        choices: []
+      },
+      joint: {
+        chapter: '결말 03',
+        title: '섬의 공동 기록',
+        image: 'assets/archive.jpg',
+        text: '방송이 끝나자 섬 곳곳에서 각자의 이야기가 도착한다. 17초의 녹음은 주민들이 함께 채워 가는 소리 기록의 첫 장이 된다.',
+        choices: []
+      },
+    };
+
+    // 2. 버튼을 누르면 해당 선택지의 다음 장면을 표시한다.
+    let currentScene = 'studio';
+    let evidence = 0;
+    let clue = '';
+
+    function choose(index) {
+      const choice = scenes[currentScene].choices[index];
+      evidence += choice.points;
+      clue = choice.clue || '';
+      let next = choice.next;
+      // 마지막 여객선이라고 단정했지만 근거가 부족하면 정정 방송으로 이어진다.
+      if (next === 'good' && evidence < 2) next = 'correction';
+      showScene(next);
+    }
+
+    // 3. 장면에 맞게 화면과 선택 버튼을 바꾼다.
+    function showScene(id) {
+      currentScene = id;
+      const scene = scenes[id];
+      document.body.className = scene.choices.length ? 'scene' : 'ending';
+      document.querySelector('#background').src = scene.image;
+      document.querySelector('#chapter').textContent = scene.chapter;
+      document.querySelector('#title').textContent = scene.title;
+      document.querySelector('#text').textContent = (clue + ' ' + scene.text).trim();
+      document.querySelector('#evidence').textContent = evidence;
+
+      const choices = document.querySelector('#choices');
+      choices.replaceChildren();
+      scene.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.dataset.key = index === 0 ? 'A' : 'B';
+        button.textContent = choice.label;
+        button.onclick = () => choose(index);
+        choices.append(button);
+      });
+      if (scene.choices.length === 0) {
+        choices.innerHTML = '<button class="primary" onclick="restart()">다시 시작</button>'
+                          + '<button class="ghost" onclick="showTitle()">제목 화면</button>';
+      }
+    }
+
+    // 4. 이전 기록을 지우고 첫 장면을 연다.
+    function restart() {
+      evidence = 0;
+      clue = '';
+      resetAudio();
+      showScene('studio');
+    }
+
+    function showTitle() {
+      resetAudio();
+      document.body.className = 'cover';
+      document.querySelector('#background').src = 'assets/broadcast.jpg';
+      document.querySelector('#chapter').textContent = '해담고의 마지막 방송';
+      document.querySelector('#title').innerHTML = '파도에 남은 <em>17초</em>';
+      document.querySelector('#text').textContent =
+        '폐교를 하루 앞둔 섬 학교에 정체를 알 수 없는 녹음이 남아 있다. 방송부의 마지막 편집자가 되어 이 소리의 출처를 추적한다.';
+      document.querySelector('#choices').innerHTML =
+        '<button class="primary" id="start" onclick="restart()">방송 시작</button>';
+    }
+
+    showTitle();
+  </script>
+</body>
+</html>

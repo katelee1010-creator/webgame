@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'">
+<title>게임 편집기 | AI 인터랙티브 스토리 스튜디오</title>
+<style>
+@font-face{font-family:PL;src:local('Paperlogy-4Regular'),local('Paperlogy 4 Regular'),local('Paperlogy Regular');font-weight:400}
+@font-face{font-family:PL;src:local('Paperlogy-5Medium'),local('Paperlogy 5 Medium'),local('Paperlogy Medium');font-weight:500}
+@font-face{font-family:PL;src:local('Paperlogy-6SemiBold'),local('Paperlogy 6 SemiBold'),local('Paperlogy SemiBold');font-weight:600}
+@font-face{font-family:PL;src:local('Paperlogy-7Bold'),local('Paperlogy 7 Bold'),local('Paperlogy Bold');font-weight:700}
+*{box-sizing:border-box}
+:root{--ink:#132f3b;--muted:#536f79;--teal:#0c7383;--line:#d1e0e4;--soft:#ecf7f8}
+body{margin:0;color:var(--ink);font:500 16px/1.45 PL,"Malgun Gothic",sans-serif;word-break:keep-all;min-height:560px;height:100vh;display:grid;grid-template-rows:72px minmax(0,1fr)}
+header{display:flex;align-items:center;gap:16px;padding:0 29px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.7px}
+header>span{font-size:17px;color:var(--muted);border-left:1px solid var(--line);padding-left:20px}
+header>small{margin-left:auto;font-size:14px;display:flex;align-items:center;gap:9px;color:var(--teal)}
+svg{display:block;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;width:21px;height:21px;flex:none}
+header .brand{width:36px;height:36px;color:var(--teal);stroke-width:2.2}
+main{display:grid;min-height:0;grid-template-columns:clamp(340px,27vw,410px) minmax(0,1fr)}
+aside{display:flex;flex-direction:column;overflow:auto;padding:26px 28px;background:#f6fafb;border-right:1px solid var(--line)}
+.group{display:grid;gap:11px}
+.group+.group{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+.group.end{margin-top:auto;border:0;padding-top:24px}
+button,input{font:inherit;border-radius:8px;color:var(--ink);border:1px solid #b5ccd2;padding:11px 13px;background:#fff;width:100%;min-width:0}
+button{display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-weight:600;min-height:45px}
+button:not(:disabled):hover{background:#e2f3f4}
+button:disabled,input:disabled{cursor:default;color:#79919a;border-color:#d4e1e5;background:#f1f5f6}
+button.strong{font-size:18px;min-height:49px}
+button.strong:not(:disabled){background:var(--teal);color:#fff;border-color:var(--teal)}
+button.strong:not(:disabled):hover{background:#085c6c}
+button.outline:not(:disabled){color:var(--teal);border-color:#8ebdc5}
+button:focus-visible,input:focus-visible{outline:3px solid #63becb;outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;font-weight:600}
+#hits{margin-left:auto;font-weight:500;color:var(--teal);font-size:14px}
+input::placeholder{color:#7c949c;font-weight:400}
+.gap{margin-top:6px}
+.note{font-size:14px;line-height:1.6;color:var(--muted)}
+#current{display:flex;align-items:center;gap:8px}
+#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#current svg{color:var(--teal)}
+section{display:grid;grid-template-rows:58px minmax(0,1fr) 45px;position:relative;min-height:0;min-width:0}
+.tools{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:0 24px}
+.tools svg{color:var(--teal)}
+.tools strong{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flag{color:var(--teal);font-size:14px;flex:none}
+#reset{width:auto;margin-left:auto;min-height:36px;border:0;padding:6px 10px;font-size:15px;color:var(--muted);background:white;flex-shrink:0}
+#reset:disabled{color:#829aa2}#reset:disabled svg{color:inherit}
+#reset:not(:disabled):hover{background:var(--soft)}
+#empty{display:grid;place-content:center;justify-items:center;padding:30px;text-align:center;overflow:auto}
+#empty svg{width:84px;height:84px;stroke-width:1.3;color:var(--teal);margin-bottom:22px;fill:#edf8f8}
+#empty h2{font-size:29px;margin-bottom:13px;letter-spacing:-.6px}
+#empty p{font-size:18px;color:var(--muted);line-height:1.75}
+#empty b{color:var(--teal);font-weight:600}
+#editor{display:grid;grid-template-columns:minmax(65px,max-content) minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+[hidden]{display:none!important}
+#numberPane{background:#f5f9fa;border-right:1px solid var(--line);overflow:hidden;padding:17px 15px 0 12px;user-select:none}
+#numbers,#code{font:400 17px/29px Consolas,"D2Coding",PL,"Malgun Gothic",monospace;tab-size:2;white-space:pre;margin:0}
+#numbers{color:#6a8a96;text-align:right}
+#code{width:100%;height:100%;background:white;color:#153644;resize:none;outline:none;border:0;padding:17px 21px;overflow:auto;caret-color:var(--teal)}
+#code::selection{background:#a1e6eb;color:#053945}
+footer{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 24px;color:var(--muted);font-size:14px}
+#status{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#pos{flex:none}
+body.drag:after{position:fixed;inset:8px;display:grid;place-items:center;background:#ebfcfff2;color:var(--teal);border:3px dashed var(--teal);font-size:24px;content:"여기에 HTML 파일 한 개를 놓는다.";pointer-events:none}
+@media(max-height:780px){body{grid-template-rows:62px minmax(0,1fr)}aside{padding:18px 24px}.group{gap:8px}.group+.group{margin-top:16px;padding-top:15px}.group.end{margin-top:auto;border:none;padding-top:18px}button,input{min-height:39px;padding:8px 11px}button.strong{min-height:43px}.gap{margin-top:4px}section{grid-template-rows:51px minmax(0,1fr) 40px}}
+@media(max-width:920px){main{grid-template-columns:305px minmax(0,1fr)}header>span{font-size:14px}header{gap:12px;padding:0 18px}aside{padding-left:17px;padding-right:17px}#empty h2{font-size:23px}#empty p{font-size:16px}header>small{display:none}#code,#numbers{font-size:15px}.tools,footer{padding:0 12px}.tools{gap:7px}}
+@media(max-width:670px){body{height:auto;grid-template-rows:60px auto}header>span{font-size:12px;padding-left:10px}h1{font-size:19px;flex-shrink:0}header svg.brand{width:24px}main{grid-template-columns:1fr}aside{border:0;border-bottom:1px solid var(--line);padding:16px;overflow:visible}.group{gap:7px}.group+.group{margin-top:12px;padding-top:12px}.group.end{margin:0}section{height:75vh;min-height:440px}#editor{grid-template-columns:50px minmax(0,1fr)}#code{padding-left:10px}#flag{display:none}footer{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <svg class="brand" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8 1.8 16 9 24M23 8l7.2 8L23 24M19 4l-6 24"/></svg>
+ <h1>게임 편집기</h1><span>AI 인터랙티브 스토리 스튜디오</span>
+ <small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5M8.5 9l2.5 2.5 4.5-5"/></svg>오프라인 편집</small>
+</header>
+<main>
+ <aside aria-label="파일 및 찾기 도구">
+  <div class="group">
+   <input type="file" id="file" accept=".html,.htm" hidden>
+   <button class="strong" id="openFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v3M2 19l3-8h17l-3 9H3z"/></svg>HTML 파일 열기</button>
+   <div id="current"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6"/></svg><span id="filename">선택한 파일 없음</span></div>
+  </div>
+  <div class="group">
+   <label for="query">검색어<span id="hits" aria-live="polite"></span></label>
+   <input id="query" placeholder="찾을 코드나 문장" autocomplete="off" spellcheck="false" disabled>
+   <button class="outline" id="find" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>다음 찾기</button>
+   <label class="gap" for="replaceWith">바꿀 내용</label>
+   <input id="replaceWith" placeholder="새로운 코드나 문장" autocomplete="off" spellcheck="false" disabled>
+   <button class="outline" id="replace" disabled>선택 바꾸기</button>
+  </div>
+  <div class="group end">
+   <button class="strong" id="download" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>HTML 다운로드</button>
+   <p class="note">내려받은 HTML 파일을 <b>assets</b> 폴더와 같은 위치에 두고 브라우저로 연다.</p>
+  </div>
+ </aside>
+ <section aria-label="편집 영역">
+  <div class="tools">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/></svg>
+   <strong id="title">HTML 코드</strong><span id="flag"></span>
+   <button id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.4 8"/></svg>원본 복구</button>
+  </div>
+  <div id="empty">
+   <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 43V5a2 2 0 0 1 2-2h17l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2Z"/><path d="M28 3v11h11M19 23l-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></svg>
+   <h2>게임 파일 열기</h2>
+   <p><b>HTML 파일 열기</b>를 눌러 실습 파일을 선택한다.<br>파일을 이곳에 끌어다 놓아도 된다.</p>
+  </div>
+  <div id="editor" hidden>
+   <div id="numberPane" aria-hidden="true"><pre id="numbers"></pre></div>
+   <textarea id="code" wrap="off" aria-label="HTML 원본 코드" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+  </div>
+  <footer><span id="status" role="status" aria-live="polite">파일은 이 기기에서만 편집한다.</span><span id="pos">UTF-8</span></footer>
+ </section>
+</main>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const file=$('file'), code=$('code'), q=$('query'), change=$('replaceWith');
+ const find=$('find'), replace=$('replace'), reset=$('reset'), download=$('download');
+ let name='', original='', saved='', bom=false, eol='\n', lines=0, ticket=0;
+ const status=text=>{$('status').textContent=text; $('status').title=text;};
+ const dirty=()=>name && code.value!==original && code.value!==saved;
+ const exact=()=>q.value && code.value.slice(code.selectionStart,code.selectionEnd)===q.value;
+ function track(){
+  if(!name) return;
+  const s=code.value.slice(0,code.selectionStart);
+  $('pos').textContent=s.split('\n').length+'행 '+(s.length-s.lastIndexOf('\n'))+'열　 UTF-8';
+  replace.disabled=!exact();
+  const term=q.value;
+  find.disabled=!term;
+  let count=0, active=0;
+  if(term){
+   const text=code.value;
+   let i=0;
+   while((i=text.indexOf(term,i))>=0){
+    count++;
+    if(i===code.selectionStart && i+term.length===code.selectionEnd)active=count;
+    i+=term.length;
+   }
+  }
+  $('hits').textContent=term ? (active ? active+' / '+count+'개':count+'개'):'';
+ }
+ function sync(){$('numbers').style.transform='translateY(-'+code.scrollTop+'px)';}
+ function update(){
+  const count=code.value.split('\n').length;
+  if(count!==lines){
+   $('numbers').textContent=Array.from({length:count},(_,i)=>i+1).join('\n');
+   lines=count;
+  }
+  reset.disabled=code.value===original;
+  $('flag').textContent=reset.disabled ? '원본' : code.value===saved?'다운로드한 수정본':'수정 중';
+  track();sync();
+ }
+ function top(){
+  code.focus({preventScroll:true});code.setSelectionRange(0,0);code.scrollTop=0;code.scrollLeft=0;update();
+ }
+ async function load(info){
+  if(!info)return;
+  if(!/\.html?$/i.test(info.name)){status('확장자가 .html 또는 .htm인 파일을 선택한다.');return;}
+  if(info.size>8*1024*1024){status('8MB 이하의 실습용 HTML을 선택한다.');return;}
+  const id=++ticket;
+  try{
+   const bytes=new Uint8Array(await info.arrayBuffer());
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   if(id!==ticket)return;
+   if(dirty()&&!confirm('내려받지 않은 변경 내용이 사라진다. 새 파일을 열려면 확인을 누른다.'))return;
+   name=info.name;
+   bom=bytes[0]===239&&bytes[1]===187&&bytes[2]===191;
+   eol=text.includes('\r\n')?'\r\n':'\n';
+   code.value=text;
+   original=code.value;saved=original;
+   $('filename').textContent=name;$('filename').title=name;$('title').textContent=name;
+   $('empty').hidden=true;$('editor').hidden=false;
+   q.value='';change.value='';
+   q.disabled=change.disabled=download.disabled=false;
+   top();status('검색어를 입력하거나 오른쪽에서 코드를 직접 수정한다.');
+  }catch(error){status('파일을 읽지 못했다. UTF-8로 저장한 HTML 파일인지 확인한다.');}
+ }
+ function selectRange(start,end){
+  code.focus({preventScroll:true});code.setSelectionRange(start,end);
+  const before=code.value.slice(0,start);
+  const lh=parseFloat(getComputedStyle(code).lineHeight);
+  const line=(before.split('\n').length-1)*lh+17;
+  if(line<code.scrollTop+lh||line+lh>code.scrollTop+code.clientHeight-lh)code.scrollTop=Math.max(0,line-3-Math.round(code.clientHeight*.35/lh)*lh);
+  const measure=document.createElement('span');
+  const font=getComputedStyle(code);
+  Object.assign(measure.style,{position:'fixed',top:'-200px',whiteSpace:'pre',font:font.font,tabSize:font.tabSize,visibility:'hidden'});
+  document.body.appendChild(measure);
+  measure.textContent=before.slice(before.lastIndexOf('\n')+1);
+  const left=measure.getBoundingClientRect().width;
+  measure.textContent+=code.value.slice(start,end);
+  const right=measure.getBoundingClientRect().width;
+  measure.remove();
+  if(left<code.scrollLeft ||right>code.scrollLeft+code.clientWidth-50)code.scrollLeft=Math.max(0,left-code.clientWidth*.15);
+  track();sync();
+ }
+ function next(){
+  const term=q.value;
+  if(!term||!name)return;
+  const text=code.value;
+  let at=text.indexOf(term,code.selectionEnd);
+  if(at<0)at=text.indexOf(term);
+  if(at<0){status('일치하는 내용이 없다. 대소문자와 띄어쓰기를 확인한다.');return;}
+  selectRange(at,at+term.length);
+  status('선택한 부분을 확인하고 바꿀 내용을 입력한다.');
+ }
+ function substitute(){
+  if(!exact())return;
+  const at=code.selectionStart, end=code.selectionEnd;
+  const value=change.value;
+  code.focus({preventScroll:true});
+  const before=code.value;
+  if(value!==q.value){
+   try{ document.execCommand(value?'insertText':'delete',false,value); }catch(error){}
+   if(code.value===before)code.setRangeText(value,at,end,'end');
+  }
+  selectRange(at,at+value.length);update();
+  status(value?'선택한 내용을 바꿨다.':'선택한 내용을 지웠다.');
+ }
+ $('openFile').onclick=()=>file.click();
+ file.onchange=()=>{const first=file.files[0];file.value='';load(first);};
+ document.addEventListener('dragover',event=>{
+  if(!Array.from(event.dataTransfer.types).includes('Files'))return;
+  event.preventDefault();document.body.classList.add('drag');
+ });
+ document.addEventListener('dragleave',event=>{if(!event.relatedTarget)document.body.classList.remove('drag');});
+ document.addEventListener('drop',event=>{
+  if(!event.dataTransfer.files.length)return;
+  event.preventDefault();document.body.classList.remove('drag');
+  if(event.dataTransfer.files.length>1){status('HTML 파일을 한 번에 하나씩 연다.');return;}
+  load(event.dataTransfer.files[0]);
+ });
+ find.onclick=next;replace.onclick=substitute;
+ q.oninput=track;
+ q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)next();};
+ change.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)substitute();};
+ code.addEventListener('scroll',sync);
+ code.addEventListener('input',()=>{update();status('수정한 파일은 HTML 다운로드로 저장한다.');});
+ for(const type of ['keyup','select','click','selectionchange'])code.addEventListener(type,track);
+ document.addEventListener('keydown',event=>{
+  if(!name||event.isComposing)return;
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'){
+   event.preventDefault();
+   const selection=code.value.slice(code.selectionStart,code.selectionEnd);
+   if(document.activeElement===code&&selection&&!selection.includes('\n'))q.value=selection;
+   q.focus();q.select();track();
+  }else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){
+   event.preventDefault();download.click();
+  }else if(event.key==='F3'&&q.value){event.preventDefault();next();}
+ });
+ reset.onclick=()=>{
+  if(!confirm('수정한 내용을 지우고 처음 열었던 원본으로 돌아간다. 계속하려면 확인을 누른다.'))return;
+  code.value=original;top();status('처음 열었던 원본으로 복구했다.');
+ };
+ download.onclick=()=>{
+  if(!name)return;
+  const text=(bom?'\uFEFF':'')+code.value.replace(/\n/g,eol);
+  const blob=new Blob([text],{type:'text/html;charset=utf-8'});
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(blob);link.href=url;
+  link.download=name.replace(/\.html?$/i,'')+'-수정.html';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  saved=code.value;update();status('다운로드 폴더에서 '+link.download+' 파일을 확인한다.');
+ };
+ window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});
+})();
+</script>
+</body>
+</html>
