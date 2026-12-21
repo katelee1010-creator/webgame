@@ -8,14 +8,14 @@ button,a,.file{display:inline-block;font:inherit;font-weight:bold;font-size:14px
 .grid,.two{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.two{grid-template-columns:1fr 1fr;gap:12px}section,aside{min-width:0;background:white;border:1px solid #dee3ef;border-radius:20px;padding:23px;box-shadow:0 7px 24px #29335508}aside{position:sticky;top:12px}label,legend{display:block;font-weight:bold;font-size:15px;margin:15px 0 6px}input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #cbd3e2;border-radius:10px;color:inherit;background:#fafbfe}textarea{resize:vertical;display:block}input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #a997ff}#out{background:#18233e;color:#eff4ff;font-size:15px;line-height:1.72;padding:17px;height:clamp(260px,43vh,550px);margin:14px 0;border:none}.primary{flex:1;font-size:16px}.note{font-size:14px;color:#495977;margin-top:12px}.hint{padding:13px;background:#f1eeff;color:#483798;border-radius:10px;font-size:14px;margin:12px 0}details{margin-top:16px}summary{cursor:pointer;font-weight:bold}#msg,#loadmsg{color:#126450;font-weight:bold;font-size:14px;margin-top:6px}footer{font-size:14px;color:#516078;padding:20px 0}#file{max-width:100%;font-size:14px} [hidden]{display:none!important}
 @media(max-width:800px){.grid{grid-template-columns:1fr}section,aside{padding:16px}nav{gap:5px}nav button{font-size:13px}main{padding:18px 4%}aside{position:static}.two{gap:8px}}
 #scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}#scenes button{text-align:left}#scenes button[aria-pressed=true]{background:#116858;border-color:#116858;color:white}.panel{background:#e8f7f2;padding:14px;border-radius:12px;margin:14px 0;color:#144c44;font-size:14px}.panel label{margin-top:0}.panel select{background:white;font-size:15px;margin-bottom:7px}nav button{white-space:nowrap}@media(max-width:590px){nav{display:grid;grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}input,select{min-width:0}#scenes button{overflow-wrap:anywhere}
-</style>
-<header><main><div><b>STORY LAB &nbsp; / &nbsp; GATE EDITION 2</b><h1>AI 인터랙티브 스토리 스튜디오</h1><p>게이트를 불러오고 → 프롬프트를 복사하고 → Gemini에서 Canvas를 선택해 붙여 넣으세요.</p></div><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기 ↗</a></main></header>
+.entry{border:1px solid #d9e1ed;border-radius:14px;padding:14px;margin:12px 0;background:#f5f7fc}.entry textarea{background:white;margin-top:4px;font-weight:400}.entry label{margin:7px 0}.entry button{padding:5px 10px}#planner h3{margin-bottom:4px}#planner{margin:15px 0}#pdfMsg{color:#146751;font-weight:bold}#out{max-height:40vh}</style>
+<header><main><div><b>STORY LAB &nbsp; / &nbsp; STORY MAP 3</b><h1>AI 인터랙티브 스토리 스튜디오</h1><p>게이트를 불러오고 → 프롬프트를 복사하고 → Gemini에서 Canvas를 선택해 붙여 넣으세요.</p></div><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기 ↗</a></main></header>
 <main>
 <nav aria-label="제작 단계"><button aria-pressed="true">01 게임 만들기</button><button aria-pressed="false">02 배경 그림</button><button aria-pressed="false">03 기능 추가</button><button aria-pressed="false">04 오류 수정</button></nav>
 <div class="grid"><section>
 <div id="step0">
 <div class="row"><h2>나의 게이트 · 게임 시작 화면</h2><button id="sample">예시 채우기</button></div>
-<p class="hint">제목만 있어도 돼요. 시작 버튼을 누른 뒤의 이야기와 선택지는 AI가 이어서 만들어요.</p>
+<p class="hint">00.html을 불러온 뒤 아래에 이야기 분기 설계도 PDF를 넣으세요. 직접 입력하거나 AI에게 맡길 수도 있어요.</p>
 <details open><summary>어제 만든 게이트 HTML 불러오기</summary>
 <p class="note">게이트의 글만 가져와요. 배경 그림은 나중에 게임의 배경 설정에서 직접 골라 주세요. 파일은 외부로 전송되지 않아요.</p><label for="importMode">불러올 범위</label><select id="importMode"><option>게이트만 · 본편은 새로 만들기</option><option>게이트와 본편 첫 장면, 선택지까지</option></select><input type="file" id="file" accept=".html,.htm,.txt" aria-label="어제 만든 파일"><p id="loadmsg" role="status"></p>
 <div hidden id="recover"><label for="phrases">파일에서 찾은 문장</label><select id="phrases"></select><div class="row" style="margin-top:8px"><button data-to="name">제목으로</button><button data-to="gate">소개로</button><button data-to="cta">버튼으로</button><button data-to="intro">첫 장면으로</button><button data-to="a">선택 A로</button><button data-to="b">선택 B로</button></div></div></details>
@@ -24,7 +24,15 @@ button,a,.file{display:inline-block;font:inherit;font-weight:bold;font-size:14px
 <label for="rules">플레이 방법 · 승리 조건</label><textarea id="rules" rows="4" placeholder="비워 두면 아래 게임 길이에 맞춰 규칙을 만들어요."></textarea>
 <p id="rulesNote" class="hint" hidden>가져온 규칙으로 3번 선택하는 게임을 만들어요. 기본 규칙을 쓰려면 위 칸을 비우세요.</p>
 <input type="hidden" id="coverFile"><div class="panel" id="coverInfo" hidden></div>
-<label for="cta">시작 버튼 문구 · 선택</label><input id="cta" placeholder="게임 시작"><details><summary>본편에 직접 쓸 내용이 있다면 펼치세요</summary><label for="intro">시작 버튼을 누른 뒤 첫 장면</label><textarea rows="4" id="intro" placeholder="밤 12시, 내 번호로 문자가 왔다. ‘절대로 뒤를 돌아보지 마.’ 그 순간 등 뒤에서 내 목소리가 들렸다."></textarea>
+<label for="cta">시작 버튼 문구 · 선택</label><input id="cta" placeholder="게임 시작"><label for="method">본편 제작 방법</label><select id="method"><option>내 이야기 분기 설계도 사용</option><option>AI로 본편 만들기</option></select>
+<div id="planner">
+<h2>이야기 분기 설계도</h2><div class="panel"><label for="pdfFile">실습노트 PDF 불러오기</label><input type="file" id="pdfFile" accept=".pdf"><p id="pdfMsg" role="status">같은 실습노트에서 인쇄한 텍스트 PDF를 선택하세요. 그림으로 저장한 PDF는 직접 입력해 주세요. 파일은 이 기기에서만 읽어요.</p></div>
+<details><summary>01 작품 설정 확인 및 수정</summary><label for="ptitle">설계도 제목 · 게이트 제목 우선</label><input id="ptitle"><label for="psetting">배경</label><textarea id="psetting"></textarea><label for="phero">주인공과 목표</label><textarea id="phero"></textarea></details>
+<h3>02 장면과 선택지</h3><p class="note">다음 장면이 다르면 A와 B의 목적지를 각각 적으세요. 점수는 선택지 옆에 적어요.</p>
+<div id="scenesBox"></div><button id="moreScenes">＋ 장면 추가</button>
+<h3>03 결말과 도달 조건</h3><div id="endsBox"></div><button id="moreEnds">＋ 결말 추가</button>
+</div>
+<details id="autoFields"><summary>본편에 직접 쓸 내용이 있다면 펼치세요</summary><label for="intro">시작 버튼을 누른 뒤 첫 장면</label><textarea rows="4" id="intro" placeholder="밤 12시, 내 번호로 문자가 왔다. ‘절대로 뒤를 돌아보지 마.’ 그 순간 등 뒤에서 내 목소리가 들렸다."></textarea>
 <div class="two"><div><label for="a">선택 A</label><input id="a" placeholder="뒤를 돌아본다"></div><div><label for="b">선택 B</label><input id="b" placeholder="문자에 답장한다"></div></div>
 </details><div class="two"><div><label for="genre">장르</label><select id="genre"><option>내용에 맞게 추천</option><option>미스터리 추리</option><option>학교 코미디</option><option>판타지 모험</option><option>SF 시간 여행</option><option>우정과 로맨스</option><option>긴장감 있는 공포</option><option>재난 생존</option></select></div>
 <div><label for="look">화면 분위기</label><select id="look"><option>영화 포스터</option><option>레트로 픽셀 아트</option><option>파스텔 웹툰</option><option>네온 사이버펑크</option><option>밤의 미스터리</option><option>손그림 동화책</option></select></div></div>
@@ -67,7 +75,78 @@ const upload=[
 '장면 ID별 배경을 자동 표시해. 빈 장면이나 이미지 읽기 실패 시 해당 장면의 기본 배경을 보여 줘. 재시작할 때 배경 설정은 보존하고 플레이 기록만 초기화해.',
 '제목 화면에 [이미지 포함 HTML 저장] 버튼을 만들어. 긴 변 최대 1280px로 축소한 이미지의 data URL과 배정표를 HTML 안에 안전하게 내장해. Blob 다운로드로 처음부터 플레이 가능한 독립 HTML을 저장하고, 다른 PC에서 오프라인으로 다시 열어도 자동 복원해. 원본 경로, 임시 blob 주소, localStorage에 의존하지 마. 저장 전 새로고침하면 그림이 사라질 수 있음을 안내해.'
 ].join('\n');
+function extract(o){
+const maps={};for(const [i,v] of Object.entries(o)){const ref=v.match(/\/ToUnicode\s+(\d+)/);if(!ref)continue;const map=maps[i]={};for(const line of (o[ref[1]]||'').split('\n')){const n=[...line.matchAll(/<([\da-f]+)>/ig)].map(m=>parseInt(m[1],16));if(n.length===2)map[n[0]]=n[1];if(n.length===3)for(let j=n[0];j<=Math.min(n[1],65535);j++)map[j]=n[2]+j-n[0]}}
+let rows=[];for(const v of Object.values(o)){if(!v.includes('/Contents '))continue;const c=o[v.match(/\/Contents (\d+)/)?.[1]]||'';for(const m of c.matchAll(/BT\b([\s\S]*?)ET/g)){const b=m[1],id=b.match(/\/F(\d+)/)?.[1];if(!maps[id])continue;const w=o[id].includes('/Type3')?2:4;let t='';if(!/Td\s*</.test(b.split('Tm')[1]?.trim().split('\n')[0]||''))t+='\n';for(const h of b.matchAll(/<([a-f0-9]+)>/ig))for(let j=0;j<h[1].length;j+=w)t+=String.fromCharCode(maps[id][parseInt(h[1].slice(j,j+w),16)]||63);const xy=b.match(/-1 (\S+) (\S+) Tm/);if(xy&&t.trim())rows.push([+xy[1],+xy[2],t.trim()])}}return rows}
+async function parsePDF(bytes){
+const decoder=new TextDecoder('latin1'),s=decoder.decode(bytes),o={};
+for(const m of s.matchAll(/(\d+) 0 obj\s*([\s\S]*?)endobj/g)){
+ const t=m[2],i=m[1];o[i]=t;
+ if(t.includes('/FlateDecode')&&t.includes('stream')){
+ const start=m.index+m[0].indexOf('stream')+6,off=start+(s[start]==='\r'?2:1),len=Number(t.match(/\/Length\s+(\d+)/)?.[1]);
+ if(!len||len>1000000)continue;
+ try{o[i]=await new Response(new Blob([bytes.slice(off,off+len)]).stream().pipeThrough(new DecompressionStream('deflate'))).text()}catch{}
+ }}
+return parseTable(extract(o))}
+function parseTable(rows){
+const idx=t=>rows.findIndex(r=>r[2].replace(/\s/g,'')===t);
+const header=idx('장면'),end=idx('결말과도달조건'),goal=idx('주인공과목표'),bg=idx('배경');
+if(header<0||end<header||goal<0||bg<0)throw Error('표를 찾지 못했어요');
+let scenes=[],ends=[],col=0;
+const xs=rows.slice(header,header+4).map(r=>r[0]);
+for(const [x,y,text] of rows.slice(header+4,end)){
+ if(text==='03'&&x===0||text.startsWith('http')||y>1070||y===32)continue;
+ if(Math.abs(x-xs[0])<2&&(!scenes.length||col>0)){scenes.push(['','','','']);col=0}
+ if(!scenes.length)continue;
+ col=Math.max(col,x>=xs[3]-1?3:x>=xs[2]-1?2:x>=xs[1]-1?1:0);
+ const row=scenes.at(-1);row[col]=(row[col]+' '+text).trim()
+}
+for(const [x,y,text] of rows.slice(end+1)){
+ if(y===32||y>1070||text.startsWith('http'))continue;
+ if(/^결말\s*\d+$/.test(text)){ends.push(['']);continue}
+ if(ends.length)ends.at(-1)[0]=(ends.at(-1)[0]+' '+text).trim()
+}
+if(!scenes.length||!ends.length)throw Error('장면이나 결말이 없어요');
+const range=(a,b)=>rows.slice(a+1,b).map(r=>r[2]).join(' ');
+return {title:range(idx('제목'),bg),setting:range(bg,goal),hero:range(goal,idx('장면과선택지')-1),scenes,ends}}
+let plan={title:'',setting:'',hero:'',scenes:Array.from({length:3},()=>['','','','']),ends:[[''],['']]};
+function planned(){return $('method').selectedIndex===0}
+function redraw(){
+for(const key of ['title','setting','hero'])$('p'+key).value=plan[key];
+for(const kind of ['scenes','ends']){
+ const group=$(kind+'Box');group.replaceChildren();
+ plan[kind].forEach((row,i)=>{
+ const card=document.createElement('div');card.className='entry';
+ const head=document.createElement('div');head.className='row';card.append(head);
+ const name=document.createElement('b');name.textContent=(kind==='scenes'?'장면 ':'결말 ')+(i+1);head.append(name);
+ if(plan[kind].length>1){const del=document.createElement('button');del.textContent='삭제';del.onclick=()=>{if(row.some(Boolean)&&!confirm('삭제하면 뒤 번호가 바뀌어요. 연결 조건도 확인해 주세요. 삭제할까요?'))return;plan[kind].splice(i,1);notes={};redraw()};head.append(del)}
+ row.forEach((v,j)=>{const l=document.createElement('label');l.textContent=kind==='scenes'?['장면 이름과 상황','선택 A','선택 B','다음 장면 또는 결과'][j]:'결말 내용과 도달 조건';
+ const input=document.createElement('textarea');input.rows=2;input.value=v;input.placeholder=kind==='scenes'?['예) 점심시간, 급식실에서 친구를 만난다','함께 앉는다 (친밀도 +2)','먼저 나간다 (친밀도 −1)','예) A → 운동장, B → 교실 또는 둘 다 축제로 이동'][j]:'예) 친밀도 5 이상이면 화해한다';
+ input.oninput=()=>{row[j]=input.value.trim();update()};l.append(input);card.append(l)});
+ group.append(card)})}
+paint();update()}
+function designPrompt(){
+const content=['[작품 설정]',plan.title&&'설계도 제목 — '+plan.title,plan.setting&&'배경 — '+plan.setting,plan.hero&&'주인공과 목표 — '+plan.hero,
+'[작가의 분기 설계도 · 장면 '+plan.scenes.length+'개, 결말 '+plan.ends.length+'개]',
+...plan.scenes.map((r,i)=>['장면 '+(i+1)+' · scene'+(i+1)+' — '+(r[0]||'내용 보완'), '선택 A — '+(r[1]||'보완'),'선택 B — '+(r[2]||'보완'),'다음 장면 또는 결과 — '+(r[3]||(i+1<plan.scenes.length?'두 선택 모두 장면 '+(i+2):'결말 조건 판정'))].join('\n')),
+...plan.ends.map((e,i)=>'결말 '+(i+1)+' · end'+(i+1)+' — '+(e[0]||'도달 조건과 내용 보완')),
+'게이트에서 scene1로 시작해. 위의 모든 장면과 선택 문구, 연결, 점수 변화량, 결말 수와 도달 조건을 그대로 구현해. 비어 있는 부분만 자연스럽게 보완해. 게이트의 제목을 우선하고 본편에서는 설계도를 최우선으로 해. 같은 장면으로 합류해도 이전 선택과 인물별 점수를 각각 누적해. 최종 선택 대상이 있다면 그 대상의 점수로 판정해. 미달 시 실패 조건을 적용해. 새로운 판은 모두 초기화해. 모든 결말에 도달 가능한지 경로별로 확인하고 모순은 임의 변경하지 말고 알려 줘.'];
+return content.filter(Boolean).join('\n\n')}
+function planUsed(){return plan.title||plan.setting||plan.hero||[...plan.scenes,...plan.ends].flat().some(Boolean)}
+for(const key of ['title','setting','hero'])$('p'+key).oninput=e=>{plan[key]=e.target.value.trim();update()};
+$('method').onchange=()=>{paint();update()};
+$('moreScenes').onclick=()=>{plan.scenes.push(['','','','']);redraw();$('scenesBox').lastChild.querySelector('textarea').focus()};
+$('moreEnds').onclick=()=>{plan.ends.push(['']);redraw();$('endsBox').lastChild.querySelector('textarea').focus()};
+$('pdfFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ $('pdfMsg').textContent='표를 읽고 있어요…';
+ try{const next=await parsePDF(new Uint8Array(await file.arrayBuffer()));
+ if(planUsed()&&!confirm('작성한 설계도 내용을 PDF로 교체할까요?')){$('pdfMsg').textContent='기존 설계도를 유지했어요.';return}
+ plan=next;notes={};redraw();
+ $('pdfMsg').textContent='장면 '+plan.scenes.length+'개와 결말 '+plan.ends.length+'개를 읽었어요. 원본과 비교해 선택지와 숫자를 확인하세요.'}
+ catch{$('pdfMsg').textContent='이 PDF의 표를 자동으로 읽지 못했어요. 아래 칸에 원본을 보며 입력해 주세요.'}finally{e.target.value=''}};
 function list(){
+if(planned())return [['gate','게이트','제목 화면'],...plan.scenes.map((a,i)=>['scene'+(i+1),(i+1)+'. '+(a[0]||'장면'),a.join(' ')]),...plan.ends.map((a,i)=>['end'+(i+1),'결말 '+(i+1),a[0]||'결말 풍경'])];
 const result=[['gate','게이트','게임 제목과 시작 버튼이 올라갈 표지 배경'],['start','첫 장면','이야기가 시작되는 장소'],['route-a','선택 A 이후',val('a')||'첫 번째 선택 직후 달라진 풍경'],['route-b','선택 B 이후',val('b')||'두 번째 선택 직후의 대조적인 풍경']];
 if(val('rules')||$('end').selectedIndex)result.push(['final','마지막 선택','두 경로가 만나는 긴장감 높은 장소']);
 result.push(['end-1','결말 1','첫 번째 결말의 여운이 남은 풍경'],['end-2','결말 2','첫 결말과 대비되는 두 번째 결말의 풍경']);
@@ -85,52 +164,54 @@ $('rules').oninput=()=>{paint();update()};$('end').onchange=()=>{paint();update(
 paint();
 function update(){
 let p='';
-const custom=!!val('rules');
-$('rulesNote').hidden=!custom;$('end').hidden=custom;$('lengthLabel').hidden=custom;
+const map=planned(),custom=!!val('rules');
+$('planner').hidden=!map;$('autoFields').hidden=map;
+$('copy').disabled=false;
+$('rulesNote').hidden=map||!custom;$('end').hidden=map||custom;$('lengthLabel').hidden=map||custom;
 $('coverInfo').hidden=!val('coverFile');
 $('coverInfo').textContent=val('coverFile')?'원본 표지 그림 · '+val('coverFile')+' — '+($('mode').selectedIndex?'원본을 쓰려면 배경 준비에서 내 그림 사용을 선택하세요.':'게임을 만든 뒤 배경 설정에서 이 파일을 선택해 게이트에 넣으세요.'):'';
 const use=$('mode').selectedIndex===0;
 $('guide').textContent=use?'게임을 만든 뒤 제목 화면의 배경 설정에서 그림을 한 번에 골라요. 없는 그림은 02에서 만들거나 비워 두세요.':'그림 없이도 장면마다 기본 배경이 나와요. 나중에 03에서 내 그림을 넣는 기능을 추가할 수 있어요.';
 $('copy').textContent=step===1?'그림 프롬프트 복사':'프롬프트 복사';
-if(step===0&&(val('name')||val('gate')||val('intro'))){
+if(step===0&&(map?planUsed():val('name')||val('gate')||val('intro'))){
 const quick=$('end').selectedIndex===0;
 p=[
 'Gemini Canvas에서 바로 플레이할 수 있는 한국어 선택형 웹 스토리 게임을 구현하고 미리보기를 열어 줘. 기획 설명으로 끝내지 말고 실행 가능한 앱을 만들어 줘.',
 '',
 '[작가가 정한 이야기]',
-'제목 — '+(val('name')||'첫 장면에 맞게 지어 줘'),
+'제목 — '+(val('name')||(map&&plan.title)||'이야기에 맞게 지어 줘'),
 '게이트 소개 — '+(val('gate')||'제목을 살려 짧은 소개를 지어 줘'),
 val('tagline')?'제목 바로 아래 표시할 한 줄 소개 — '+val('tagline'):'',
 val('coverFile')?'표지를 전체 화면 배경 위에 구성해. 왼쪽 위에는 반투명 이야기 배경 카드, 오른쪽 위에는 플레이 방법과 다시 시작 버튼, 아래 중앙에는 흰색 제목과 소개, 진한 분홍색 시작 버튼을 배치해. 좁은 화면에서는 내용이 겹치지 않게 해. 원본 파일 경로를 직접 요청하지 마.':'',
 use&&val('coverFile')?'배경 설정에서 '+val('coverFile').split('/').pop()+' 파일을 선택하면 gate에 우선 배정해.':'',
 '게이트 시작 버튼 — '+(val('cta')||'게임 시작'),
 '게이트는 처음 접속할 때 보이는 별도 표지야. 입력한 제목, 소개, 버튼 문구를 그대로 쓰고, 시작 버튼을 누르면 본편으로 이동해. 게이트에서는 선택지나 점수를 표시하지 말고 선택 횟수에도 포함하지 마.',
-'본편 첫 장면 — '+(val('intro')||'게이트의 분위기와 장르에 맞춰 사건이 벌어지는 첫 장면부터 결말까지 새로 써 줘'),
+...(map?[designPrompt()]:['본편 첫 장면 — '+(val('intro')||'게이트의 분위기와 장르에 맞춰 사건이 벌어지는 첫 장면부터 결말까지 새로 써 줘'),
 '첫 선택 A — '+(val('a')||'이야기에 맞게 만들어 줘'),
-'첫 선택 B — '+(val('b')||'A와 다른 행동으로 만들어 줘'),
+'첫 선택 B — '+(val('b')||'A와 다른 행동으로 만들어 줘')]),
 '장르 — '+val('genre')+' / 시각 스타일 — '+val('look'),
 '추가 설정 — '+(val('idea')||'자유롭게 구성'),
 '',
 '[플레이 규칙]',
 '내가 쓴 첫 장면과 선택지의 의도를 유지해. 빈 부분은 질문 없이 채워 줘. 제목 화면과 시작 버튼을 만들고, 매 장면 2~3문장과 구체적인 행동 버튼 A, B 두 개를 보여 줘. 선택 직후 행동의 결과가 다음 장면에 드러나게 해.',
-custom?'[원작 플레이 방법]\n'+val('rules'):val('end')+'.',
-custom?'위 플레이 방법을 우선 적용해. 제목 화면의 플레이 방법 버튼으로 실제 규칙을 확인하고 닫을 수 있게 해. 첫 선택 후에는 route-a 또는 route-b로 가고, 두 번째 선택 후 final에서 마지막 결정을 내려. 인물별 호감도 같은 상태가 있다면 각자 따로 기록하고 마지막에 선택한 대상의 수치를 기준으로 결말 1 또는 2를 판정해. 누구를 골라도 이전 행동에 따라 두 결말이 모두 가능하도록 설계하고 대상별로 문구를 달리해. 다시 시작하면 모든 수치를 초기화해.':quick?'첫 선택에 따라 서로 다른 두 번째 장면을 보여 줘. 두 번의 선택을 모두 반영해서 AA는 결말 1, AB와 BA와 BB는 결말 2로 연결해. 같은 결말도 경로별로 마지막 대사를 다르게 해.':'첫 장면부터 A를 고를 때마다 별을 1개 모으고 B는 유지해. 별 개수를 표시해. 세 번 선택 후 별 0~1개는 결말 1, 2개는 결말 2, 3개는 숨은 결말로 연결해. 숨은 결말의 조건은 은근한 힌트로만 알려 줘.',
+map?(val('rules')?'게이트 안내 문구는 아래 내용을 설계도와 일치하도록 반영해. '+val('rules'):''):custom?'[원작 플레이 방법]\n'+val('rules'):val('end')+'.',
+map?'설계도에 적힌 장면과 결말 수를 줄이지 말고 게이트의 플레이 방법 버튼에서 규칙을 볼 수 있게 해.':custom?'위 플레이 방법을 우선 적용해. 제목 화면의 플레이 방법 버튼으로 실제 규칙을 확인하고 닫을 수 있게 해. 첫 선택 후에는 route-a 또는 route-b로 가고, 두 번째 선택 후 final에서 마지막 결정을 내려. 인물별 호감도 같은 상태가 있다면 각자 따로 기록하고 마지막에 선택한 대상의 수치를 기준으로 결말 1 또는 2를 판정해. 누구를 골라도 이전 행동에 따라 두 결말이 모두 가능하도록 설계하고 대상별로 문구를 달리해. 다시 시작하면 모든 수치를 초기화해.':quick?'첫 선택에 따라 서로 다른 두 번째 장면을 보여 줘. 두 번의 선택을 모두 반영해서 AA는 결말 1, AB와 BA와 BB는 결말 2로 연결해. 같은 결말도 경로별로 마지막 대사를 다르게 해.':'첫 장면부터 A를 고를 때마다 별을 1개 모으고 B는 유지해. 별 개수를 표시해. 세 번 선택 후 별 0~1개는 결말 1, 2개는 결말 2, 3개는 숨은 결말로 연결해. 숨은 결말의 조건은 은근한 힌트로만 알려 줘.',
 '결말에 제목, 선택이 불러온 결과, 선택 기록, 모든 상태를 초기화하는 다시 시작 버튼을 넣어 줘. 한 판은 2분 이내로 해.',
 '',
 '[화면과 구현]',
 'HTML 하나에 CSS와 JavaScript를 포함해. 외부 폴더, 라이브러리, API, 로그인, 서버 없이 실행해. 모든 장면에 이야기와 어울리는 서로 다른 CSS와 인라인 SVG 기본 배경을 그려 줘. 배경은 화면에 꽉 채우고 하단에 어두운 반투명 대사창, 큰 버튼을 넣어 모바일에서도 읽기 쉽게 해.',
-'장면 ID는 다음 순서와 역할을 지켜 줘. gate 표지와 start 본편의 배경을 따로 지정할 수 있게 해. '+list().map(([id,t])=>id+' = '+t+(notes[id]?' ('+notes[id]+')':'')).join(', '),
+'장면 ID별 배경을 각각 설정해. '+list().map(([id,t])=>id+' = '+t+(notes[id]?' ('+notes[id]+')':'')).join(', '),
 use?upload:'기본 배경만 사용해. 이미지 선택 기능은 생략해.',
 '모든 선택 경로에서 결말에 도달하고 재시작할 수 있도록 연결과 초기화 코드를 점검해 줘.'
 ].join('\n')}
 if(step===1){
 const [id,title,hint]=list().find(r=>r[0]===active);
-if(val('name')||val('gate')||val('intro')||val('desc'))p=['선택형 게임에 쓸 16:9 가로 배경 일러스트 한 장을 생성해 줘. 분할 컷 없이 화면을 꽉 채워 줘.', '화풍 — '+val('art'),val('common')&&'공통 미술 설정 — '+val('common'),val('name')&&'작품 제목(그림에 쓰지 말 것) — '+val('name'), val('gate'),val('tagline'),active!=='gate'&&val('intro')&&'이야기 배경 — '+val('intro'),'그릴 장면 — '+title+' / '+(val('desc')||hint), '장소와 소품을 중심으로 묘사하고 중요한 단서는 화면 중앙 위쪽에 배치해. 하단 30%는 대사창이 놓일 수 있게 단순하게 해. 글자, 로고, 말풍선, UI, 테두리, 워터마크는 넣지 마.'].filter(Boolean).join('\n')
+if(map&&planUsed()||val('name')||val('gate')||val('intro')||val('desc'))p=['선택형 게임에 쓸 16:9 가로 배경 일러스트 한 장을 생성해 줘. 분할 컷 없이 화면을 꽉 채워 줘.', '화풍 — '+val('art'),val('common')&&'공통 미술 설정 — '+val('common'),val('name')&&'작품 제목(그림에 쓰지 말 것) — '+val('name'), val('gate'),val('tagline'),map&&plan.setting,!map&&active!=='gate'&&val('intro')&&'이야기 배경 — '+val('intro'),'그릴 장면 — '+title+' / '+(val('desc')||hint), '장소와 소품을 중심으로 묘사하고 중요한 단서는 화면 중앙 위쪽에 배치해. 하단 30%는 대사창이 놓일 수 있게 단순하게 해. 글자, 로고, 말풍선, UI, 테두리, 워터마크는 넣지 마.'].filter(Boolean).join('\n')
 }
 if(step===2)p=['지금 열려 있는 게임을 수정해 줘. 기존 제목과 이야기, 작동하는 경로, 디자인을 유지하면서 다음 기능 하나를 추가해 줘.',val('feature'),$('feature').selectedIndex===0?'기존 모든 장면에 고유 ID와 CSS 또는 인라인 SVG 기본 배경을 지정해. '+upload:'기존 배경 설정과 저장 기능이 있다면 유지해.',val('extra'),'기존 단일 HTML 구조와 외부 파일 없는 실행 방식을 유지해. 새 상태는 다시 시작할 때 초기화해. 수정한 게임을 미리보기로 보여 주고 기능을 확인할 클릭 순서와 기대 결과를 알려 줘.'].filter(Boolean).join('\n');
 if(step===3)p=['현재 Canvas 게임에서 다음 오류를 고쳐 줘.',val('bug'),val('path')&&'발생 순서 — '+val('path'),val('detail')&&'상세 내용 — '+val('detail'),'기존 이야기와 디자인, 잘 되는 기능은 유지해. 관련 코드만 수정하고 미리보기를 갱신해 줘. 원인을 한 문장으로 설명하고 수정 후 내가 확인할 클릭 순서와 예상 결과를 알려 줘.'].filter(Boolean).join('\n');
 $('out').value=p;$('count').textContent=p.length+'자';$('msg').textContent='';
-$('out').placeholder=step===1?'01에서 제목을 적거나 이 장면의 풍경을 입력하세요.':'제목을 적거나 예시 채우기를 눌러 보세요.';
+$('out').placeholder=step===0&&map?'설계도 PDF를 선택하거나 장면을 입력하세요. 설계도가 없다면 본편 제작 방법에서 AI로 본편 만들기를 선택하세요.':step===1?'01에서 제목을 적거나 이 장면의 풍경을 입력하세요.':'제목을 적거나 예시 채우기를 눌러 보세요.';
 $('help').textContent=step===1?'게임 제작 대화와 분리해 Gemini의 새 대화에서 그림을 생성하고 다운로드하세요. 다음 장면도 같은 그림 대화에서 요청하세요.':step?'게임을 만들었던 Gemini 대화에 붙여 넣고 수정된 미리보기를 확인하세요.':'Gemini에서 새 대화 → Canvas 선택 → 붙여넣기(Ctrl+V) → 전송 → 미리보기에서 시작 버튼을 누르세요.';
 }
 tabs.forEach((t,i)=>t.onclick=()=>{step=i;paint();tabs.forEach((u,j)=>{u.setAttribute('aria-pressed',i===j);$('step'+j).hidden=i!==j});update()});
@@ -138,8 +219,8 @@ document.querySelector('section').addEventListener('input',update);
 function fill(data){
 if(['name','intro','a','b','gate','cta','tagline','rules','coverFile'].some(val)&&!confirm('현재 게이트와 본편 입력을 바꿀까요?'))return false;
 ['name','intro','a','b','gate','cta','tagline','rules','coverFile'].forEach((key,i)=>$(key).value=data[i]||'');notes={};active='gate';paint();update();return true}
-$('sample').onclick=()=>{fill(['파도에 남은 17초','폐교 전날, 방송실에서 17초짜리 녹음을 발견했다. 파도 소리 뒤로 오래전 사라진 배의 기적이 두 번 울린다.','녹음 시각을 확인한다','잡음을 제거한다']);$('loadmsg').textContent=''};
-$('reset').onclick=()=>{if(confirm('모든 단계의 입력 내용을 지울까요?')){document.querySelectorAll('section input, section textarea').forEach(e=>e.value='');document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);notes={};active='gate';$('recover').hidden=true;$('phrases').replaceChildren();paint();$('loadmsg').textContent='';update()}};
+$('sample').onclick=()=>{if(fill(['파도에 남은 17초','폐교 전날, 방송실에서 17초짜리 녹음을 발견했다. 파도 소리 뒤로 오래전 사라진 배의 기적이 두 번 울린다.','녹음 시각을 확인한다','잡음을 제거한다'])){$('method').selectedIndex=1;paint();update()}$('loadmsg').textContent=''};
+$('reset').onclick=()=>{if(confirm('모든 단계의 입력 내용을 지울까요?')){document.querySelectorAll('section input, section textarea').forEach(e=>e.value='');document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);plan={title:'',setting:'',hero:'',scenes:Array.from({length:3},()=>['','','','']),ends:[[''],['']]};$('pdfMsg').textContent='';redraw();notes={};active='gate';$('recover').hidden=true;$('phrases').replaceChildren();paint();$('loadmsg').textContent='';update()}};
 function cleanText(t){
 return t.replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot|#39);/gi,m=>({'&nbsp;':' ','&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[m.toLowerCase()])).replace(/\s+/g,' ').trim()}
 function readStory(raw,onlyGate=true){
@@ -188,11 +269,11 @@ const {data,candidates,guess}=readStory(text,$('importMode').selectedIndex===0);
 if(data.some(Boolean)&&!fill(data)){$('loadmsg').textContent='기존 입력을 유지했어요.';return}
 $('phrases').replaceChildren(...candidates.map(t=>new Option(t.slice(0,90),t)));
 $('recover').hidden=!candidates.length;
-$('loadmsg').textContent=$('importMode').selectedIndex===0?(data[0]||data[4]?'게이트를 불러왔어요. 아래 문구를 확인하고 프롬프트를 복사하세요.':'제목을 자동으로 찾지 못했어요. 아래에 게임 제목만 입력해도 돼요.'):!data[1]?(candidates.length?'첫 장면으로 쓸 문장을 아래에서 골라 주세요.':'첫 장면을 찾지 못했어요. 게임 화면의 첫 문장을 복사해 아래 첫 장면 칸에 붙여 넣으세요.'):(guess?'본문에서 첫 장면을 추정했어요. 내용을 확인하세요. ':'첫 장면을 불러왔어요. ')+(!data[2]||!data[3]?'빈 선택지는 AI가 채워요.':'선택지 두 개를 확인하세요.');
+$('loadmsg').textContent=$('importMode').selectedIndex===0?(data[0]||data[4]?'게이트를 불러왔어요. 아래에서 본편 제작 방법을 확인하세요.':'제목을 자동으로 찾지 못했어요. 아래에 게임 제목만 입력해도 돼요.'):!data[1]?(candidates.length?'첫 장면으로 쓸 문장을 아래에서 골라 주세요.':'첫 장면을 찾지 못했어요. 게임 화면의 첫 문장을 복사해 아래 첫 장면 칸에 붙여 넣으세요.'):(guess?'본문에서 첫 장면을 추정했어요. 내용을 확인하세요. ':'첫 장면을 불러왔어요. ')+(!data[2]||!data[3]?'빈 선택지는 AI가 채워요.':'선택지 두 개를 확인하세요.');
 }catch(err){$('loadmsg').textContent='읽기 오류 · '+err.message+' — 파일을 PC에 내려받은 후 다시 선택하세요.'}
 finally{e.target.value=''}};
-function ready(){if(val('out'))return true;$('msg').textContent=step===1?'이 장면의 풍경을 적어 주세요.':'게임 제목이나 소개를 먼저 적어 주세요.';$(step===1?'desc':'name').focus();return false}
+function ready(){if(val('out'))return true;$('msg').textContent=step===0&&planned()?'설계도 PDF 또는 장면을 입력해 주세요.':step===1?'이 장면의 풍경을 적어 주세요.':'게임 제목이나 소개를 먼저 적어 주세요.';$(step===1?'desc':planned()?'pdfFile':'name').focus();return false}
 $('copy').onclick=async()=>{if(!ready())return;let ok=false;try{await navigator.clipboard.writeText(val('out'));ok=true}catch{$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch{}}$('msg').textContent=ok?'복사했어요. Gemini에 붙여 넣으세요.':'선택된 글을 Ctrl+C로 복사하세요.'};
 $('save').onclick=()=>{if(!ready())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',val('out')],{type:'text/plain;charset=utf-8'}));a.download=['게임제작','배경_'+active,'기능추가','오류수정'][step]+'_프롬프트.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-update();
+redraw();
 </script></html>
