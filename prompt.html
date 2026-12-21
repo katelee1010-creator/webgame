@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 인터랙티브 스토리 스튜디오 | 게임 프롬프트 생성기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2f7;color:#17243c;font:16px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1190px;margin:auto;padding:26px 4%}header{background:#141c37;color:white;background-image:radial-gradient(ellipse at 85% 140%,#5845af,transparent 58%)}
+header main,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1.3px}h2{font-size:20px}small,header p{font-size:14px;color:#53627a}header p{color:#dce0fc;margin-top:6px}b{color:#6249d3}header b{color:#84efdc;font:700 13px monospace;letter-spacing:2px}
+button,a,.file{display:inline-block;font:inherit;font-weight:bold;font-size:14px;text-decoration:none;cursor:pointer;padding:10px 15px;border:1px solid #d7dfea;color:#334563;background:white;border-radius:11px;text-align:center}button:hover,.file:hover,a:hover{filter:brightness(.94)}a{background:#88f3dc;color:#112c36;border:none}nav{justify-content:flex-start;margin-bottom:18px}nav button{flex:1;padding:13px 6px}button[aria-pressed=true],.primary{background:#5841c6;color:white;border-color:#5841c6}
+.grid,.two{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.two{grid-template-columns:1fr 1fr;gap:12px}section,aside{min-width:0;background:white;border:1px solid #dee3ef;border-radius:20px;padding:23px;box-shadow:0 7px 24px #29335508}aside{position:sticky;top:12px}label,legend{display:block;font-weight:bold;font-size:15px;margin:15px 0 6px}input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #cbd3e2;border-radius:10px;color:inherit;background:#fafbfe}textarea{resize:vertical;display:block}input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #a997ff}#out{background:#18233e;color:#eff4ff;font-size:15px;line-height:1.72;padding:17px;height:clamp(260px,43vh,550px);margin:14px 0;border:none}.primary{flex:1;font-size:16px}.note{font-size:14px;color:#495977;margin-top:12px}.hint{padding:13px;background:#f1eeff;color:#483798;border-radius:10px;font-size:14px;margin:12px 0}details{margin-top:16px}summary{cursor:pointer;font-weight:bold}#msg,#loadmsg{color:#126450;font-weight:bold;font-size:14px;margin-top:6px}footer{font-size:14px;color:#516078;padding:20px 0}#file{max-width:100%;font-size:14px} [hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:1fr}section,aside{padding:16px}nav{gap:5px}nav button{font-size:13px}main{padding:18px 4%}aside{position:static}.two{gap:8px}}
+#scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}#scenes button{text-align:left}#scenes button[aria-pressed=true]{background:#116858;border-color:#116858;color:white}.panel{background:#e8f7f2;padding:14px;border-radius:12px;margin:14px 0;color:#144c44;font-size:14px}.panel label{margin-top:0}.panel select{background:white;font-size:15px;margin-bottom:7px}nav button{white-space:nowrap}@media(max-width:590px){nav{display:grid;grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}input,select{min-width:0}#scenes button{overflow-wrap:anywhere}
+</style>
+<header><main><div><b>STORY LAB &nbsp; / &nbsp; BACKGROUND EDITION</b><h1>AI 인터랙티브 스토리 스튜디오</h1><p>첫 장면을 적고 → 프롬프트를 복사하고 → Gemini에서 Canvas를 선택해 붙여 넣으세요.</p></div><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기 ↗</a></main></header>
+<main>
+<nav aria-label="제작 단계"><button aria-pressed="true">01 게임 만들기</button><button aria-pressed="false">02 배경 그림</button><button aria-pressed="false">03 기능 추가</button><button aria-pressed="false">04 오류 수정</button></nav>
+<div class="grid"><section>
+<div id="step0">
+<div class="row"><h2>나의 첫 장면</h2><button id="sample">예시 채우기</button></div>
+<p class="hint">첫 장면 한 줄이면 시작할 수 있어요. 나머지 빈칸은 AI가 채워요.</p>
+<details><summary>어제 만든 HTML에서 불러오기</summary>
+<p class="note">수업 예제 01~04와 같은 형식의 파일을 골라요. 제목·첫 장면·선택지 두 개만 읽어요. 파일은 외부로 전송되지 않아요.</p><input type="file" id="file" accept=".html,.htm" aria-label="어제 만든 파일"><p id="loadmsg" role="status"></p></details>
+<label for="name">게임 제목</label><input id="name" placeholder="예) 자정에 도착한 문자">
+<label for="intro">첫 장면 <b>필수</b></label><textarea rows="4" id="intro" placeholder="밤 12시, 내 번호로 문자가 왔다. ‘절대로 뒤를 돌아보지 마.’ 그 순간 등 뒤에서 내 목소리가 들렸다."></textarea>
+<div class="two"><div><label for="a">선택 A</label><input id="a" placeholder="뒤를 돌아본다"></div><div><label for="b">선택 B</label><input id="b" placeholder="문자에 답장한다"></div></div>
+<div class="two"><div><label for="genre">장르</label><select id="genre"><option>내용에 맞게 추천</option><option>미스터리 추리</option><option>학교 코미디</option><option>판타지 모험</option><option>SF 시간 여행</option><option>우정과 로맨스</option><option>긴장감 있는 공포</option><option>재난 생존</option></select></div>
+<div><label for="look">화면 분위기</label><select id="look"><option>영화 포스터</option><option>레트로 픽셀 아트</option><option>파스텔 웹툰</option><option>네온 사이버펑크</option><option>밤의 미스터리</option><option>손그림 동화책</option></select></div></div>
+<label for="end">게임 길이</label><select id="end"><option>빠른 완성 · 두 번 선택, 결말 2개</option><option>도전 · 세 번 선택, 숨은 결말 포함 3개</option></select>
+<div class="panel"><label for="mode">배경 준비</label><select id="mode"><option>내 그림 사용 + 빈 장면은 기본 배경</option><option>기본 배경만 사용 · 빠른 완성</option></select><div id="guide"></div></div>
+<label for="idea">꼭 넣고 싶은 설정이나 반전</label><textarea id="idea" rows="2" placeholder="예) 범인은 미래의 나였다."></textarea>
+<p class="note">빌린 계정에서는 다른 사람도 대화 내용을 볼 수 있어요. 실명, 연락처, 계정 정보는 적지 마세요.</p>
+<details><summary>입력 내용 관리</summary><button id="reset">입력 내용 지우기</button></details>
+</div>
+<div id="step1" hidden>
+<h2>필요한 장면만 그리기</h2>
+<p class="hint">이미지가 준비됐다면 이 단계는 건너뛰세요. 부족한 그림은 아래에서 장면별로 프롬프트를 복사해 Gemini의 새 대화에서 만들어요.</p>
+<label for="art">그림 화풍</label><select id="art"><option>웹툰 · 선명한 윤곽과 섬세한 명암</option><option>애니메이션 · 부드러운 셀 채색과 빛</option><option>실사 · 영화의 한 장면 같은 사진</option><option>픽셀 아트 · 레트로 게임의 도트 배경</option><option>수채화 · 종이 질감과 은은한 색 번짐</option></select>
+<label for="common">모든 그림에 공통으로 넣을 특징</label><input id="common" placeholder="예) 바닷가 학교, 푸른 저녁빛, 붉은 등대">
+<h3 style="font-size:15px;margin-bottom:0">그릴 장면 선택</h3><div id="scenes"></div>
+<label for="desc" id="sceneLabel">이 장면에서 보일 풍경</label><textarea rows="3" id="desc" placeholder="게임 속 장면 설명을 붙여 넣거나 직접 적어 보세요."></textarea>
+<p id="filename" class="panel"></p>
+<p class="note">장면마다 적은 설명은 탭을 옮겨도 유지돼요. 첫 장면과 선택지를 바꾸려면 01로 돌아가세요.</p></div>
+<div id="step2" hidden><h2>내 게임에 특별한 규칙 넣기</h2><p class="hint">게임이 잘 실행되면 한 번에 한 가지만 추가해 보세요. 게임을 만든 같은 Canvas 대화에 붙여 넣어요.</p>
+<label for="feature">추가할 기능</label><select id="feature"><option>기존 게임에 장면별 배경 설정과 이미지 포함 HTML 저장 추가</option><option>조건을 만족할 때만 열리는 숨은 결말 1개와 힌트</option><option>선택에 따라 변하는 신뢰도와 수치별 대사 변화</option><option>단서 수첩과 모은 단서로 해제되는 특별 선택지</option><option>결말에서 보여 주는 나의 선택 기록과 성향 카드</option><option>장면별 색감과 부드러운 화면 전환 효과</option><option>첫 선택이 마지막 장면에 영향을 주는 반전</option></select>
+<label for="extra">세부 아이디어</label><textarea rows="4" id="extra" placeholder="예) 고양이를 도와준 플레이어에게만 비밀 열쇠를 줘."></textarea></div>
+<div id="step3" hidden><h2>어디에서 문제가 생겼나요?</h2><p class="hint">오류가 생긴 순서를 적으면 AI가 문제를 찾기 쉬워요. 게임을 만든 같은 대화에 붙여 넣으세요.</p>
+<label for="bug">발생한 문제</label><select id="bug"><option>버튼을 눌러도 다음 장면이 열리지 않음</option><option>화면이 비거나 실행되지 않음</option><option>같은 결말만 나옴</option><option>다시 시작해도 점수나 기록이 남음</option><option>글씨나 버튼이 잘려 보임</option><option>선택한 이미지가 장면에 맞게 바뀌지 않음</option><option>저장한 HTML을 열면 배경 이미지가 사라짐</option><option>기타 오류</option></select>
+<label for="path">어떤 순서로 눌렀나요?</label><input id="path" placeholder="시작 → A → B">
+<label for="detail">실제 현상과 기대한 결과</label><textarea id="detail" rows="4" placeholder="예) 결말 대신 빈 화면이 떠요. 결말과 다시 시작 버튼이 나와야 해요."></textarea></div>
+</section>
+<aside><div class="row"><h2>Gemini에 보낼 프롬프트</h2><small id="count"></small></div>
+<textarea id="out" readonly aria-label="완성된 프롬프트" placeholder="첫 장면을 입력하거나 ‘예시 채우기’를 눌러 보세요."></textarea>
+<div class="row"><button class="primary" id="copy">프롬프트 복사</button><button id="save">TXT 저장</button></div><p id="msg" role="status"></p>
+<p class="note" id="help"></p>
+<details><summary>그림을 넣고 친구에게 보여 주려면?</summary><p class="note">만든 게임의 제목 화면 → 배경 설정 → 여러 장 선택 → 썸네일 배치 확인 → 적용. 플레이 중에는 자동으로 바뀌어요. 그림이 없는 장면은 그대로 두세요.</p><p class="note">체험회는 같은 PC에서 바로 진행해도 돼요. 다른 PC에서 보여 줄 때는 게임의 ‘이미지 포함 HTML 저장’을 누른 뒤 파일을 다시 열어 확인하세요. Canvas 링크만으로는 내 그림이 전달되지 않을 수 있어요. 저장이 막히면 게임 코드를 HTML로 저장해 브라우저에서 연 뒤 그림을 넣으세요.</p></details><p class="hint">체험회 전 점검<br>① 시작 → A → A &nbsp; ② 다시 시작 → B → B<br>③ 다른 결말 찾기 &nbsp; ④ 친구에게 한 번 맡겨 보기</p>
+<small>새로고침하면 입력이 사라져요. 배터리가 부족하면 먼저 TXT로 저장하세요.</small></aside></div>
+<footer>AI 인터랙티브 스토리 스튜디오 · 이 파일은 오프라인에서도 프롬프트를 만듭니다. 게임 생성은 인터넷에 연결한 뒤 Gemini에서 진행하세요.</footer></main>
+<script>
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim(), tabs=[...document.querySelectorAll('nav button')];
+let step=0, active='start',notes={};
+const upload=[
+'제목 화면에 제작자용 [배경 설정]을 넣어. 아무것도 고르지 않고도 즉시 게임 시작이 가능해야 해. 플레이 중에는 파일 선택창을 절대 띄우지 마.',
+'배경 설정에서 input type=file multiple로 JPG, PNG, WebP 여러 장을 한 번에 선택하게 해. 외부 전송 없이 브라우저에서 처리해. 파일명이 장면 ID와 같으면 우선 연결하고 나머지는 빈 장면에 선택 목록 순서대로 임시 배정해. 각 장면 이름, 설명, 썸네일과 이미지 목록을 보여 주고 교체, 재사용, 해제, 전체 적용을 지원해. 초과 사진도 목록에서 고를 수 있게 해.',
+'장면 ID별 배경을 자동 표시해. 빈 장면이나 이미지 읽기 실패 시 해당 장면의 기본 배경을 보여 줘. 재시작할 때 배경 설정은 보존하고 플레이 기록만 초기화해.',
+'제목 화면에 [이미지 포함 HTML 저장] 버튼을 만들어. 긴 변 최대 1280px로 축소한 이미지의 data URL과 배정표를 HTML 안에 안전하게 내장해. Blob 다운로드로 처음부터 플레이 가능한 독립 HTML을 저장하고, 다른 PC에서 오프라인으로 다시 열어도 자동 복원해. 원본 경로, 임시 blob 주소, localStorage에 의존하지 마. 저장 전 새로고침하면 그림이 사라질 수 있음을 안내해.'
+].join('\n');
+function list(){
+const result=[['start','첫 장면','이야기가 시작되는 장소'],['route-a','선택 A 이후',val('a')||'첫 번째 선택 직후 달라진 풍경'],['route-b','선택 B 이후',val('b')||'두 번째 선택 직후의 대조적인 풍경']];
+if($('end').selectedIndex)result.push(['final','마지막 선택','두 경로가 만나는 긴장감 높은 장소']);
+result.push(['end-1','결말 1','첫 번째 결말의 여운이 남은 풍경'],['end-2','결말 2','첫 결말과 대비되는 두 번째 결말의 풍경']);
+if($('end').selectedIndex)result.push(['secret','숨은 결말','비밀이 드러난 특별한 장소']);
+return result}
+function paint(){
+const rows=list();if(!rows.some(r=>r[0]===active))active='start';
+$('scenes').replaceChildren(...rows.map(([id,title])=>{const b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',id===active);b.onclick=()=>{active=id;paint();update()};return b}));
+$('desc').value=notes[active]||'';
+$('sceneLabel').textContent=rows.find(r=>r[0]===active)[1]+'에 보일 풍경';
+$('filename').textContent='추천 파일명  '+active+'.png  ·  원래 확장자는 유지하세요. 기존 파일명도 게임에서 직접 배정할 수 있어요.';
+}
+$('desc').oninput=()=>{notes[active]=$('desc').value;update()};
+$('end').onchange=()=>{paint();update()};
+paint();
+function update(){
+let p='';
+const use=$('mode').selectedIndex===0;
+$('guide').textContent=use?'게임을 만든 뒤 제목 화면의 배경 설정에서 그림을 한 번에 골라요. 없는 그림은 02에서 만들거나 비워 두세요.':'그림 없이도 장면마다 기본 배경이 나와요. 나중에 03에서 내 그림을 넣는 기능을 추가할 수 있어요.';
+$('copy').textContent=step===1?'그림 프롬프트 복사':'프롬프트 복사';
+if(step===0&&val('intro')){
+const quick=$('end').selectedIndex===0;
+p=[
+'Gemini Canvas에서 바로 플레이할 수 있는 한국어 선택형 웹 스토리 게임을 구현하고 미리보기를 열어 줘. 기획 설명으로 끝내지 말고 실행 가능한 앱을 만들어 줘.',
+'',
+'[작가가 정한 이야기]',
+'제목 — '+(val('name')||'첫 장면에 맞게 지어 줘'),
+'첫 장면 — '+val('intro'),
+'첫 선택 A — '+(val('a')||'이야기에 맞게 만들어 줘'),
+'첫 선택 B — '+(val('b')||'A와 다른 행동으로 만들어 줘'),
+'장르 — '+val('genre')+' / 시각 스타일 — '+val('look'),
+'추가 설정 — '+(val('idea')||'자유롭게 구성'),
+'',
+'[플레이 규칙]',
+'내가 쓴 첫 장면과 선택지의 의도를 유지해. 빈 부분은 질문 없이 채워 줘. 제목 화면과 시작 버튼을 만들고, 매 장면 2~3문장과 구체적인 행동 버튼 A, B 두 개를 보여 줘. 선택 직후 행동의 결과가 다음 장면에 드러나게 해.',
+val('end')+'.',
+quick?'첫 선택에 따라 서로 다른 두 번째 장면을 보여 줘. 두 번의 선택을 모두 반영해서 AA는 결말 1, AB와 BA와 BB는 결말 2로 연결해. 같은 결말도 경로별로 마지막 대사를 다르게 해.':'첫 장면부터 A를 고를 때마다 별을 1개 모으고 B는 유지해. 별 개수를 표시해. 세 번 선택 후 별 0~1개는 결말 1, 2개는 결말 2, 3개는 숨은 결말로 연결해. 숨은 결말의 조건은 은근한 힌트로만 알려 줘.',
+'결말에 제목, 선택이 불러온 결과, 선택 기록, 모든 상태를 초기화하는 다시 시작 버튼을 넣어 줘. 한 판은 2분 이내로 해.',
+'',
+'[화면과 구현]',
+'HTML 하나에 CSS와 JavaScript를 포함해. 외부 폴더, 라이브러리, API, 로그인, 서버 없이 실행해. 모든 장면에 이야기와 어울리는 서로 다른 CSS와 인라인 SVG 기본 배경을 그려 줘. 배경은 화면에 꽉 채우고 하단에 어두운 반투명 대사창, 큰 버튼을 넣어 모바일에서도 읽기 쉽게 해.',
+'장면 ID는 다음 순서와 역할을 지켜 줘. 제목은 start 배경을 함께 사용해. '+list().map(([id,t])=>id+' = '+t+(notes[id]?' ('+notes[id]+')':'')).join(', '),
+use?upload:'기본 배경만 사용해. 이미지 선택 기능은 생략해.',
+'모든 선택 경로에서 결말에 도달하고 재시작할 수 있도록 연결과 초기화 코드를 점검해 줘.'
+].join('\n')}
+if(step===1){
+const [id,title,hint]=list().find(r=>r[0]===active);
+if(val('intro')||val('desc'))p=['선택형 게임에 쓸 16:9 가로 배경 일러스트 한 장을 생성해 줘. 분할 컷 없이 화면을 꽉 채워 줘.', '화풍 — '+val('art'),val('common')&&'공통 미술 설정 — '+val('common'),val('intro')&&'이야기 배경 — '+val('intro'),'그릴 장면 — '+title+' / '+(val('desc')||hint), '장소와 소품을 중심으로 묘사하고 중요한 단서는 화면 중앙 위쪽에 배치해. 하단 30%는 대사창이 놓일 수 있게 단순하게 해. 글자, 로고, 말풍선, UI, 테두리, 워터마크는 넣지 마.'].filter(Boolean).join('\n')
+}
+if(step===2)p=['지금 열려 있는 게임을 수정해 줘. 기존 제목과 이야기, 작동하는 경로, 디자인을 유지하면서 다음 기능 하나를 추가해 줘.',val('feature'),$('feature').selectedIndex===0?'기존 모든 장면에 고유 ID와 CSS 또는 인라인 SVG 기본 배경을 지정해. '+upload:'기존 배경 설정과 저장 기능이 있다면 유지해.',val('extra'),'기존 단일 HTML 구조와 외부 파일 없는 실행 방식을 유지해. 새 상태는 다시 시작할 때 초기화해. 수정한 게임을 미리보기로 보여 주고 기능을 확인할 클릭 순서와 기대 결과를 알려 줘.'].filter(Boolean).join('\n');
+if(step===3)p=['현재 Canvas 게임에서 다음 오류를 고쳐 줘.',val('bug'),val('path')&&'발생 순서 — '+val('path'),val('detail')&&'상세 내용 — '+val('detail'),'기존 이야기와 디자인, 잘 되는 기능은 유지해. 관련 코드만 수정하고 미리보기를 갱신해 줘. 원인을 한 문장으로 설명하고 수정 후 내가 확인할 클릭 순서와 예상 결과를 알려 줘.'].filter(Boolean).join('\n');
+$('out').value=p;$('count').textContent=p.length+'자';$('msg').textContent='';
+$('out').placeholder=step===1?'01에서 첫 장면을 적거나 이 장면의 풍경을 입력하세요.':'첫 장면을 적거나 예시 채우기를 눌러 보세요.';
+$('help').textContent=step===1?'게임 제작 대화와 분리해 Gemini의 새 대화에서 그림을 생성하고 다운로드하세요. 다음 장면도 같은 그림 대화에서 요청하세요.':step?'게임을 만들었던 Gemini 대화에 붙여 넣고 수정된 미리보기를 확인하세요.':'Gemini에서 새 대화 → Canvas 선택 → 붙여넣기(Ctrl+V) → 전송 → 미리보기에서 시작 버튼을 누르세요.';
+}
+tabs.forEach((t,i)=>t.onclick=()=>{step=i;paint();tabs.forEach((u,j)=>{u.setAttribute('aria-pressed',i===j);$('step'+j).hidden=i!==j});update()});
+document.querySelector('section').addEventListener('input',update);
+function fill(data){
+if(['name','intro','a','b'].some(val)&&!confirm('제목, 첫 장면, 선택지 두 개를 바꿀까요?'))return false;
+['name','intro','a','b'].forEach((key,i)=>$(key).value=data[i]||'');update();return true}
+$('sample').onclick=()=>{fill(['파도에 남은 17초','폐교 전날, 방송실에서 17초짜리 녹음을 발견했다. 파도 소리 뒤로 오래전 사라진 배의 기적이 두 번 울린다.','녹음 시각을 확인한다','잡음을 제거한다']);$('loadmsg').textContent=''};
+$('reset').onclick=()=>{if(confirm('모든 단계의 입력 내용을 지울까요?')){document.querySelectorAll('section input, section textarea').forEach(e=>e.value='');document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);notes={};active='start';paint();$('loadmsg').textContent='';update()}};
+function readStory(s){
+const part=s.split(/const\s+scenes\s*=\s*\{/)[1]?.split(/\]\s*,?\s*\}/)[0]||'';
+const get=k=>[...part.matchAll(new RegExp('(?:^|[,{\\s])["\x27]?'+k+'["\x27]?\\s*:\\s*(["\x27`])((?:\\\\.|(?!\\1)[\\s\\S])*)\\1','g'))].map(m=>m[2].replace(/\\n/g,'\n').replace(/\\(["'\\])/g,'$1'));
+const [a,b]=get('label'),intro=get('text')[0];
+if(!intro||!a||!b)throw Error();
+return [s.match(/<title>([^<]*)<\/title>/i)?.[1]||'',intro,a,b]}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=readStory(await f.text());$('loadmsg').textContent=fill(data)?'불러왔어요. 내용이 맞는지 확인하세요.':''}catch{$('loadmsg').textContent='형식을 읽지 못했어요. 기억나는 첫 장면을 한 줄로 적어 주세요.'}e.target.value=''};
+function ready(){if(val('out'))return true;$('msg').textContent=step===1?'이 장면의 풍경을 적어 주세요.':'첫 장면을 먼저 적어 주세요.';$(step===1?'desc':'intro').focus();return false}
+$('copy').onclick=async()=>{if(!ready())return;let ok=false;try{await navigator.clipboard.writeText(val('out'));ok=true}catch{$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch{}}$('msg').textContent=ok?'복사했어요. Gemini에 붙여 넣으세요.':'선택된 글을 Ctrl+C로 복사하세요.'};
+$('save').onclick=()=>{if(!ready())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',val('out')],{type:'text/plain;charset=utf-8'}));a.download=['게임제작','배경_'+active,'기능추가','오류수정'][step]+'_프롬프트.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+update();
+</script></html>
